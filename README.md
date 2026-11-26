@@ -1,56 +1,53 @@
-# Welcome to your Expo app 👋
+# ORBIT – Space Discovery
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Explore Beyond Earth.**
 
-## Get started
+ORBIT is a cross-platform space and astronomy discovery mobile application built for **IN3210 Mobile Applications Development** at the University of Moratuwa.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Authentication & Session Persistence**: Login and registration powered by DummyJSON with React Hook Form + Yup validation and encrypted token storage via `expo-secure-store`.
+- **Home Discovery**: Personalized greeting, NASA Astronomy Picture of the Day (APOD) hero card, latest Spaceflight News, and upcoming rocket launches.
+- **Explore Hub**: Multi-category discovery across Space News (with debounced search and deduplicated pagination), Rocket Launches (Upcoming & History), Astronomy (APOD archive), Missions & Events, NASA Image Library, and Near-Earth Asteroids (NeoWs).
+- **Universal Details & Deep Linking**: Every item resolves by `(provider, type, id)` via `orbit://item/<provider>/<type>/<id>` for both cold-start and warm-start deep links and native sharing.
+- **Favourites Persistence**: Save and filter discoveries across NASA, SNAPI, and Launch Library 2 with AsyncStorage persistence.
 
-2. Start the app
+## Tech Stack
 
-   ```bash
-   npx expo start
-   ```
+- **Framework**: Expo (SDK 58) + React Native + TypeScript (strict)
+- **Navigation**: Expo Router (file-based typed routes)
+- **State & API**: Redux Toolkit + RTK Query
+- **Forms & Validation**: React Hook Form + Yup
+- **Storage**: `expo-secure-store` (auth tokens) + `@react-native-async-storage/async-storage` (favourites)
+- **Icons**: Feather Icons (`@expo/vector-icons/Feather`)
+- **Testing**: Jest + `jest-expo`
 
-In the output, you'll find options to open the app in a
+## API Integrations
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+1. **NASA APOD (Replacement WordPress REST API)**: `https://science.nasa.gov/wp-json/wp/v2/apod-basic`
+2. **Spaceflight News API (SNAPI v4)**: `https://api.spaceflightnewsapi.net/v4/`
+3. **Launch Library 2 (v2.3.0)**: `https://ll.thespacedevs.com/2.3.0/`
+4. **NASA Image and Video Library**: `https://images-api.nasa.gov/`
+5. **NASA NeoWs**: `https://api.nasa.gov/neo/rest/v1/` (uses `EXPO_PUBLIC_NASA_API_KEY` or `DEMO_KEY`)
+6. **DummyJSON Auth**: `https://dummyjson.com/auth/login`
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Key Technical Decisions
 
-## Get a fresh project
+1. **RTK Query for Server State**: Eliminates manual loading/error/caching boilerplate and enforces a 10-minute cache (`keepUnusedDataFor: 600`) on Launch Library 2 to respect its 15 req/hr unauthenticated rate limit.
+2. **ID-Based Deep-Linkable Details Route**: Navigation passes only `(provider, type, id)` via `/item/[provider]/[type]/[id]` rather than serialized objects, ensuring `orbit://item/...` links work identically on cold start and in-app navigation.
+3. **NASA APOD Replacement Endpoint**: Built against `science.nasa.gov/wp-json/wp/v2/apod-basic` instead of the retiring legacy `api.nasa.gov/planetary/apod` endpoint, with HTML sanitization and `hdurl` image resolution.
 
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### Verification Commands
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx expo lint
+npx tsc --noEmit
+npm test
+```
