@@ -1,8 +1,17 @@
 import Feather from '@expo/vector-icons/Feather';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 
+import { Badge } from '@/components/common/Badge';
 import { OrbitButton } from '@/components/common/OrbitButton';
 import { OrbitCard } from '@/components/common/OrbitCard';
 import { OrbitImage } from '@/components/common/OrbitImage';
@@ -10,7 +19,10 @@ import { ScreenContainer } from '@/components/common/ScreenContainer';
 import { clearSession } from '@/features/auth/authSlice';
 import { clearSessionFromStorage } from '@/storage/secureTokenStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { theme } from '@/theme/theme';
+import { theme as baseTheme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
+
+const ORBIT_LOGO = require('@/assets/images/orbit-logo.png');
 
 export default function ProfileScreen() {
   const dispatch = useAppDispatch();
@@ -18,6 +30,7 @@ export default function ProfileScreen() {
   const favouritesCount = useAppSelector(
     (state) => state.favourites.items.length,
   );
+  const { isDark, theme, toggleTheme } = useOrbitTheme();
 
   const handleLogout = async () => {
     await clearSessionFromStorage();
@@ -28,56 +41,198 @@ export default function ProfileScreen() {
   return (
     <ScreenContainer>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Profile</Text>
+        <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+          Profile
+        </Text>
 
+        {/* User Identity Card */}
         <OrbitCard style={styles.profileCard}>
           <View style={styles.avatarRow}>
             {user?.image ? (
               <OrbitImage uri={user.image} style={styles.avatar} />
             ) : (
-              <View style={styles.avatarFallback}>
+              <View
+                style={[
+                  styles.avatarFallback,
+                  {
+                    backgroundColor: theme.colors.surfaceElevated,
+                    borderColor: theme.colors.borderAccent,
+                  },
+                ]}>
                 <Feather
                   name="user"
-                  size={32}
+                  size={30}
                   color={theme.colors.starlightCyan}
                 />
               </View>
             )}
             <View style={styles.userInfo}>
-              <Text style={styles.name}>
-                {user ? `${user.firstName} ${user.lastName}` : 'ORBIT Explorer'}
-              </Text>
-              <Text style={styles.username}>
+              <View style={styles.nameRow}>
+                <Text
+                  style={[styles.name, { color: theme.colors.textPrimary }]}
+                  numberOfLines={1}>
+                  {user
+                    ? `${user.firstName} ${user.lastName}`
+                    : 'ORBIT Explorer'}
+                </Text>
+                <Badge label="EXPLORER" tone="info" />
+              </View>
+              <Text
+                style={[
+                  styles.username,
+                  { color: theme.colors.starlightCyan },
+                ]}>
                 @{user?.username ?? 'explorer'}
               </Text>
-              <Text style={styles.email}>
+              <Text
+                style={[styles.email, { color: theme.colors.textSecondary }]}
+                numberOfLines={1}>
                 {user?.email ?? 'explorer@orbit.space'}
               </Text>
             </View>
           </View>
         </OrbitCard>
 
-        <OrbitCard style={styles.statsCard}>
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>{favouritesCount}</Text>
-            <Text style={styles.statLabel}>Saved Discoveries</Text>
+        {/* Preferences Section */}
+        <Text
+          style={[
+            styles.sectionLabel,
+            { color: theme.colors.textMuted },
+          ]}>
+          Preferences
+        </Text>
+
+        <OrbitCard style={styles.menuCard}>
+          <View style={styles.menuRow}>
+            <View
+              style={[
+                styles.menuIconBox,
+                { backgroundColor: theme.colors.surfaceElevated },
+              ]}>
+              <Feather
+                name={isDark ? 'moon' : 'sun'}
+                size={theme.iconSizes.sm}
+                color={theme.colors.starlightCyan}
+              />
+            </View>
+            <View style={styles.menuTextWrap}>
+              <Text
+                style={[
+                  styles.menuTitle,
+                  { color: theme.colors.textPrimary },
+                ]}>
+                {isDark ? 'Dark Mode' : 'Light Mode'}
+              </Text>
+              <Text
+                style={[
+                  styles.menuSubtitle,
+                  { color: theme.colors.textSecondary },
+                ]}>
+                Switch app appearance
+              </Text>
+            </View>
+            <Switch
+              value={isDark}
+              onValueChange={toggleTheme}
+              accessibilityLabel="Toggle dark mode"
+              trackColor={{
+                false: theme.colors.surfaceElevated,
+                true: theme.colors.cosmicBlue,
+              }}
+              thumbColor="#FFFFFF"
+            />
           </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>3+</Text>
-            <Text style={styles.statLabel}>Live Space APIs</Text>
-          </View>
+
+          <View
+            style={[
+              styles.rowDivider,
+              { backgroundColor: theme.colors.borderSubtle },
+            ]}
+          />
+
+          <Pressable
+            onPress={() => router.push('/(tabs)/favourites')}
+            accessibilityRole="button"
+            accessibilityLabel="View saved discoveries"
+            style={({ pressed }) => [
+              styles.menuRow,
+              pressed && styles.pressed,
+            ]}>
+            <View
+              style={[
+                styles.menuIconBox,
+                { backgroundColor: theme.colors.surfaceElevated },
+              ]}>
+              <Feather
+                name="bookmark"
+                size={theme.iconSizes.sm}
+                color={theme.colors.starlightCyan}
+              />
+            </View>
+            <View style={styles.menuTextWrap}>
+              <Text
+                style={[
+                  styles.menuTitle,
+                  { color: theme.colors.textPrimary },
+                ]}>
+                Saved Discoveries
+              </Text>
+              <Text
+                style={[
+                  styles.menuSubtitle,
+                  { color: theme.colors.textSecondary },
+                ]}>
+                {favouritesCount}{' '}
+                {favouritesCount === 1 ? 'item saved' : 'items saved'}
+              </Text>
+            </View>
+            <Feather
+              name="chevron-right"
+              size={theme.iconSizes.sm}
+              color={theme.colors.textMuted}
+            />
+          </Pressable>
         </OrbitCard>
 
-        <OrbitCard style={styles.infoCard}>
-          <Text style={styles.infoTitle}>About ORBIT</Text>
-          <Text style={styles.infoBody}>
-            ORBIT – Space Discovery (v1.0.0) is a cross-platform mobile
-            exploration app powered by NASA APOD, Spaceflight News API v4, and
-            Launch Library 2.3.0.
-          </Text>
-          <Text style={styles.infoMeta}>
-            IN3210 Mobile Applications Development • University of Moratuwa
+        {/* About Section */}
+        <Text
+          style={[
+            styles.sectionLabel,
+            { color: theme.colors.textMuted },
+          ]}>
+          About
+        </Text>
+
+        <OrbitCard style={styles.aboutCard}>
+          <View style={styles.aboutHeader}>
+            <Image
+              source={ORBIT_LOGO}
+              style={styles.aboutLogo}
+              contentFit="contain"
+              accessibilityLabel="ORBIT logo"
+            />
+            <View style={styles.aboutBrand}>
+              <Text
+                style={[
+                  styles.aboutName,
+                  { color: isDark ? '#38BDF8' : '#0052CC' },
+                ]}>
+                ORBIT
+              </Text>
+              <Text
+                style={[
+                  styles.aboutTagline,
+                  { color: theme.colors.textSecondary },
+                ]}>
+                Explore Beyond Earth • v1.0.0
+              </Text>
+            </View>
+          </View>
+          <Text
+            style={[styles.aboutBody, { color: theme.colors.textSecondary }]}>
+            Discover daily astronomy photography, live rocket launch schedules,
+            deep-space imagery, and space exploration news from around the
+            world.
           </Text>
         </OrbitCard>
 
@@ -95,95 +250,124 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    padding: theme.spacing.md,
-    paddingBottom: theme.spacing.xxl,
-    gap: theme.spacing.md,
+    padding: baseTheme.spacing.md,
+    paddingBottom: baseTheme.spacing.xxl,
+    gap: baseTheme.spacing.sm,
   },
   title: {
-    ...theme.typography.h1,
-    color: theme.colors.textPrimary,
+    ...baseTheme.typography.h1,
+    marginBottom: baseTheme.spacing.xs,
   },
   profileCard: {
-    padding: theme.spacing.md,
+    padding: baseTheme.spacing.md,
   },
   avatarRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.md,
+    gap: baseTheme.spacing.md,
   },
   avatar: {
-    width: 68,
-    height: 68,
-    borderRadius: theme.radius.full,
+    width: 66,
+    height: 66,
+    borderRadius: baseTheme.radius.full,
   },
   avatarFallback: {
-    width: 68,
-    height: 68,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surfaceElevated,
+    width: 66,
+    height: 66,
+    borderRadius: baseTheme.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: theme.colors.borderAccent,
   },
   userInfo: {
     flex: 1,
   },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: baseTheme.spacing.xs,
+  },
   name: {
-    ...theme.typography.h2,
-    color: theme.colors.textPrimary,
+    ...baseTheme.typography.h3,
+    fontWeight: '700',
+    flexShrink: 1,
   },
   username: {
-    ...theme.typography.caption,
-    color: theme.colors.starlightCyan,
+    ...baseTheme.typography.caption,
     marginTop: 2,
   },
   email: {
-    ...theme.typography.caption,
-    color: theme.colors.textSecondary,
+    ...baseTheme.typography.caption,
     marginTop: 2,
   },
-  statsCard: {
+  sectionLabel: {
+    ...baseTheme.typography.overline,
+    marginTop: baseTheme.spacing.sm,
+    marginLeft: baseTheme.spacing.xxs,
+  },
+  menuCard: {
+    paddingHorizontal: baseTheme.spacing.md,
+  },
+  menuRow: {
     flexDirection: 'row',
-    padding: theme.spacing.md,
     alignItems: 'center',
+    paddingVertical: baseTheme.spacing.md,
+    gap: baseTheme.spacing.md,
+    minHeight: 60,
   },
-  statItem: {
+  menuIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: baseTheme.radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuTextWrap: {
     flex: 1,
-    alignItems: 'center',
   },
-  statValue: {
-    ...theme.typography.h1,
-    color: theme.colors.starlightCyan,
+  menuTitle: {
+    ...baseTheme.typography.bodyMedium,
+    fontWeight: '600',
   },
-  statLabel: {
-    ...theme.typography.caption,
-    color: theme.colors.textSecondary,
+  menuSubtitle: {
+    ...baseTheme.typography.caption,
     marginTop: 2,
   },
-  statDivider: {
-    width: 1,
-    height: 36,
-    backgroundColor: theme.colors.borderSubtle,
+  rowDivider: {
+    height: StyleSheet.hairlineWidth,
   },
-  infoCard: {
-    padding: theme.spacing.md,
-    gap: theme.spacing.xs,
+  aboutCard: {
+    padding: baseTheme.spacing.md,
+    gap: baseTheme.spacing.sm,
   },
-  infoTitle: {
-    ...theme.typography.h3,
-    color: theme.colors.textPrimary,
+  aboutHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: baseTheme.spacing.sm,
   },
-  infoBody: {
-    ...theme.typography.body,
-    color: theme.colors.textSecondary,
+  aboutLogo: {
+    width: 42,
+    height: 42,
   },
-  infoMeta: {
-    ...theme.typography.caption,
-    color: theme.colors.textMuted,
-    marginTop: theme.spacing.xs,
+  aboutBrand: {
+    flex: 1,
+  },
+  aboutName: {
+    fontSize: 18,
+    fontWeight: '900',
+    letterSpacing: 2.5,
+  },
+  aboutTagline: {
+    ...baseTheme.typography.caption,
+    marginTop: 2,
+  },
+  aboutBody: {
+    ...baseTheme.typography.body,
   },
   logoutBtn: {
-    marginTop: theme.spacing.sm,
+    marginTop: baseTheme.spacing.md,
+  },
+  pressed: {
+    opacity: 0.75,
   },
 });
