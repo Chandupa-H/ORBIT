@@ -1,4 +1,6 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+
+import { createCachedBaseQuery } from '@/storage/apiCache';
 
 import type { SnapiArticle, SnapiPaginatedResponse } from './types';
 
@@ -26,9 +28,10 @@ export function mergePaginatedArticles(
 
 export const spaceflightNewsApi = createApi({
   reducerPath: 'spaceflightNewsApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'https://api.spaceflightnewsapi.net/v4/',
-  }),
+  baseQuery: createCachedBaseQuery(
+    'https://api.spaceflightnewsapi.net/v4/',
+    5 * 60 * 1000,
+  ),
   keepUnusedDataFor: 300,
   endpoints: (builder) => ({
     getArticles: builder.query<

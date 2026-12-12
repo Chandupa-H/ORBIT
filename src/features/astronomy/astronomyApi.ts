@@ -1,5 +1,6 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
 
+import { createCachedBaseQuery } from '@/storage/apiCache';
 import { stripHtml } from '@/utils/html';
 
 import type { ApodItem, ApodRawItem } from './types';
@@ -49,9 +50,10 @@ function toShortApodDate(isoDate: string): string {
 
 export const astronomyApi = createApi({
   reducerPath: 'astronomyApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'https://science.nasa.gov/wp-json/wp/v2/',
-  }),
+  baseQuery: createCachedBaseQuery(
+    'https://science.nasa.gov/wp-json/wp/v2/',
+    15 * 60 * 1000,
+  ),
   keepUnusedDataFor: 600,
   endpoints: (builder) => ({
     getLatestApod: builder.query<ApodItem[], { perPage?: number; page?: number }>({
@@ -59,6 +61,16 @@ export const astronomyApi = createApi({
         `apod-basic?page=${page}&per_page=${perPage}`,
       transformResponse: (response: ApodRawItem[]) =>
         Array.isArray(response) ? response.map(transformApodItem) : [],
+      serializeQueryArgs: ({ endpointName, queryArgs }) =>
+        `${endpointName}-${queryArgs.perPage ?? 10}`,
+      merge: (currentCache, newItems, { arg }) => {
+        if ((arg.page ?? 1) === 1) return newItems;
+        const seen = new Set(currentCache.map((item) => item.date));
+        const unique = newItems.filter((item) => !seen.has(item.date));
+        return [...currentCache, ...unique];
+      },
+      forceRefetch: ({ currentArg, previousArg }) =>
+        currentArg?.page !== previousArg?.page,
     }),
     getApodByDate: builder.query<ApodItem | null, string>({
       query: (date) => {

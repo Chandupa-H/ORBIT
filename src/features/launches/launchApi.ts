@@ -1,4 +1,6 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+
+import { createCachedBaseQuery } from '@/storage/apiCache';
 
 import type { Ll2Event, Ll2Launch, Ll2PaginatedResponse } from './types';
 
@@ -10,9 +12,10 @@ export interface LaunchListParams {
 
 export const launchLibraryApi = createApi({
   reducerPath: 'launchLibraryApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'https://ll.thespacedevs.com/2.3.0/',
-  }),
+  baseQuery: createCachedBaseQuery(
+    'https://ll.thespacedevs.com/2.3.0/',
+    15 * 60 * 1000,
+  ),
   // Respect 15 req/hr unauthenticated rate limit with 10-minute cache retention
   keepUnusedDataFor: 600,
   endpoints: (builder) => ({

@@ -1,4 +1,6 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+
+import { createCachedBaseQuery } from '@/storage/apiCache';
 
 import type {
   NasaAssetManifestResponse,
@@ -40,9 +42,10 @@ export function normalizeNasaImageItem(
 
 export const nasaImagesApi = createApi({
   reducerPath: 'nasaImagesApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'https://images-api.nasa.gov/',
-  }),
+  baseQuery: createCachedBaseQuery(
+    'https://images-api.nasa.gov/',
+    15 * 60 * 1000,
+  ),
   keepUnusedDataFor: 600,
   endpoints: (builder) => ({
     searchNasaImages: builder.query<
@@ -68,6 +71,22 @@ export const nasaImagesApi = createApi({
           totalHits: res.collection?.metadata?.total_hits ?? items.length,
         };
       },
+      serializeQueryArgs: ({ endpointName, queryArgs }) =>
+        `${endpointName}-${queryArgs.q.trim().toLowerCase()}-${queryArgs.pageSize ?? 16}`,
+      merge: (currentCache, newResponse, { arg }) => {
+        if ((arg.page ?? 1) === 1) return newResponse;
+        const seen = new Set(currentCache.items.map((item) => item.nasaId));
+        const unique = newResponse.items.filter(
+          (item) => !seen.has(item.nasaId),
+        );
+        return {
+          totalHits: newResponse.totalHits,
+          items: [...currentCache.items, ...unique],
+        };
+      },
+      forceRefetch: ({ currentArg, previousArg }) =>
+        currentArg?.page !== previousArg?.page ||
+        currentArg?.q !== previousArg?.q,
     }),
     getNasaImageById: builder.query<NormalizedNasaImage | null, string>({
       query: (nasaId) =>
