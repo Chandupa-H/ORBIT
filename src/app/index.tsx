@@ -1,14 +1,18 @@
-import Feather from '@expo/vector-icons/Feather';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { useAppSelector } from '@/store/hooks';
 import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
+
+const ORBIT_LOGO = require('@/assets/images/orbit-logo.png');
 
 export default function SplashRoute() {
   const { isAuthenticated, isRestoring } = useAppSelector((state) => state.auth);
+  const { isDark, theme: activeTheme } = useOrbitTheme();
   const [pulse] = useState(() => new Animated.Value(0.85));
   const [fade] = useState(() => new Animated.Value(0));
 
@@ -50,22 +54,39 @@ export default function SplashRoute() {
 
   return (
     <LinearGradient
-      colors={theme.gradients.cosmicHero}
+      colors={activeTheme.gradients.cosmicHero}
       style={styles.container}>
       <Animated.View
         style={[
           styles.logoWrap,
           { opacity: fade, transform: [{ scale: pulse }] },
         ]}>
-        <View style={styles.orbitRing}>
-          <Feather
-            name="globe"
-            size={42}
-            color={theme.colors.starlightCyan}
+        <View
+          style={[
+            styles.orbitRing,
+            {
+              backgroundColor: activeTheme.colors.surfaceElevated,
+              borderColor: activeTheme.colors.borderAccent,
+            },
+          ]}>
+          <Image
+            source={ORBIT_LOGO}
+            style={styles.logoImage}
+            contentFit="contain"
+            accessibilityLabel="ORBIT logo"
           />
         </View>
-        <Text style={styles.title}>ORBIT</Text>
-        <Text style={styles.tagline}>Explore Beyond Earth</Text>
+        <Text
+          style={[
+            styles.title,
+            { color: isDark ? '#38BDF8' : '#0052CC' },
+          ]}>
+          ORBIT
+        </Text>
+        <Text
+          style={[styles.tagline, { color: activeTheme.colors.textSecondary }]}>
+          Explore Beyond Earth
+        </Text>
       </Animated.View>
     </LinearGradient>
   );
@@ -81,8 +102,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   orbitRing: {
-    width: 96,
-    height: 96,
+    width: 112,
+    height: 112,
     borderRadius: theme.radius.full,
     backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1.5,
@@ -92,9 +113,19 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.lg,
     ...theme.shadows.glow,
   },
+  logoImage: {
+    width: 82,
+    height: 82,
+  },
   title: {
-    ...theme.typography.display,
-    color: theme.colors.textPrimary,
+    fontFamily: Platform.select({
+      ios: 'AvenirNext-Heavy',
+      android: 'sans-serif-condensed',
+      default: 'system-ui, -apple-system, sans-serif',
+    }),
+    fontSize: 34,
+    lineHeight: 40,
+    fontWeight: '900',
     letterSpacing: 6,
   },
   tagline: {
