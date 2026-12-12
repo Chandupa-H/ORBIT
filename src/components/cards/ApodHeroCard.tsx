@@ -4,6 +4,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Badge } from '@/components/common/Badge';
+import { FavouriteButton } from '@/components/common/FavouriteButton';
 import { OrbitCard } from '@/components/common/OrbitCard';
 import { OrbitImage } from '@/components/common/OrbitImage';
 import type { ApodItem } from '@/features/astronomy/types';
@@ -13,9 +14,16 @@ import { formatDisplayDate } from '@/utils/format';
 interface ApodHeroCardProps {
   item: ApodItem;
   onPress: () => void;
+  isFavourited?: boolean;
+  onToggleFavourite?: () => void;
 }
 
-export function ApodHeroCard({ item, onPress }: ApodHeroCardProps) {
+export function ApodHeroCard({
+  item,
+  onPress,
+  isFavourited = false,
+  onToggleFavourite,
+}: ApodHeroCardProps) {
   return (
     <OrbitCard
       onPress={onPress}
@@ -40,6 +48,12 @@ export function ApodHeroCard({ item, onPress }: ApodHeroCardProps) {
             }
             tone="info"
           />
+          {onToggleFavourite ? (
+            <FavouriteButton
+              isFavourited={isFavourited}
+              onPress={onToggleFavourite}
+            />
+          ) : null}
         </View>
         <View style={styles.bottomContent}>
           <Text style={styles.date}>{formatDisplayDate(item.date)}</Text>
@@ -86,6 +100,9 @@ const styles = StyleSheet.create({
     left: 0,
   },
   topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     padding: theme.spacing.md,
   },
   bottomContent: {

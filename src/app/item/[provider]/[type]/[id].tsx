@@ -1,6 +1,5 @@
 import Feather from '@expo/vector-icons/Feather';
 import { router, useLocalSearchParams } from 'expo-router';
-import React from 'react';
 import {
   Linking,
   Pressable,
@@ -11,6 +10,7 @@ import {
 } from 'react-native';
 
 import { Badge } from '@/components/common/Badge';
+import { FavouriteButton } from '@/components/common/FavouriteButton';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { OrbitButton } from '@/components/common/OrbitButton';
 import { OrbitImage } from '@/components/common/OrbitImage';
@@ -33,6 +33,7 @@ import {
 } from '@/features/news/newsApi';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 import type { ContentProvider, ContentType } from '@/types/domain';
 import { shareDiscovery } from '@/utils/deepLink';
 import { formatDisplayDate, formatLocalDateTime } from '@/utils/format';
@@ -46,6 +47,7 @@ export default function ItemDetailsRoute() {
 
   const dispatch = useAppDispatch();
   const favourites = useAppSelector((state) => state.favourites.items);
+  const { theme: activeTheme } = useOrbitTheme();
 
   const safeProvider = provider as ContentProvider;
   const safeType = type as ContentType;
@@ -285,45 +287,45 @@ export default function ItemDetailsRoute() {
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={styles.iconBtn}>
+          style={[
+            styles.iconBtn,
+            {
+              backgroundColor: activeTheme.colors.surface,
+              borderColor: activeTheme.colors.borderSubtle,
+            },
+          ]}>
           <Feather
             name="arrow-left"
-            size={theme.iconSizes.md}
-            color={theme.colors.textPrimary}
+            size={activeTheme.iconSizes.md}
+            color={activeTheme.colors.textPrimary}
           />
         </Pressable>
 
         <View style={styles.topActions}>
-          <Pressable
+          <FavouriteButton
+            isFavourited={isFavourited}
             onPress={handleToggleFavourite}
             disabled={!title}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel={
-              isFavourited ? 'Remove from favourites' : 'Save to favourites'
-            }
-            style={styles.iconBtn}>
-            <Feather
-              name="bookmark"
-              size={theme.iconSizes.md}
-              color={
-                isFavourited
-                  ? theme.colors.starlightCyan
-                  : theme.colors.textPrimary
-              }
-            />
-          </Pressable>
+            variant="surface"
+            style={styles.iconBtn}
+          />
           <Pressable
             onPress={handleShare}
             disabled={!title}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Share discovery"
-            style={styles.iconBtn}>
+            style={[
+              styles.iconBtn,
+              {
+                backgroundColor: activeTheme.colors.surface,
+                borderColor: activeTheme.colors.borderSubtle,
+              },
+            ]}>
             <Feather
               name="share-2"
-              size={theme.iconSizes.md}
-              color={theme.colors.textPrimary}
+              size={activeTheme.iconSizes.md}
+              color={activeTheme.colors.textPrimary}
             />
           </Pressable>
         </View>
@@ -359,39 +361,123 @@ export default function ItemDetailsRoute() {
           <View style={styles.body}>
             <View style={styles.badgeRow}>
               <Badge label={sourceLabel} tone="info" />
-              <Text style={styles.date}>{dateText}</Text>
+              <Text
+                style={[
+                  styles.date,
+                  { color: activeTheme.colors.textSecondary },
+                ]}>
+                {dateText}
+              </Text>
             </View>
 
-            <Text style={styles.title}>{title}</Text>
+            <Text
+              style={[styles.title, { color: activeTheme.colors.textPrimary }]}>
+              {title}
+            </Text>
 
             {metadataRows.length > 0 ? (
-              <View style={styles.metaBox}>
+              <View
+                style={[
+                  styles.metaBox,
+                  {
+                    backgroundColor: activeTheme.colors.surface,
+                    borderColor: activeTheme.colors.borderSubtle,
+                  },
+                ]}>
                 {metadataRows.map((row) => (
                   <View key={row.label} style={styles.metaItem}>
-                    <Text style={styles.metaLabel}>{row.label}</Text>
-                    <Text style={styles.metaValue}>{row.value}</Text>
+                    <Text
+                      style={[
+                        styles.metaLabel,
+                        { color: activeTheme.colors.textMuted },
+                      ]}>
+                      {row.label}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.metaValue,
+                        { color: activeTheme.colors.textPrimary },
+                      ]}>
+                      {row.value}
+                    </Text>
                   </View>
                 ))}
               </View>
             ) : null}
 
-            <Text style={styles.description}>{description}</Text>
+            <Text
+              style={[
+                styles.description,
+                { color: activeTheme.colors.textSecondary },
+              ]}>
+              {description}
+            </Text>
 
             <View style={styles.actionRow}>
-              <OrbitButton
-                label={isFavourited ? 'Saved' : 'Save Favourite'}
-                variant={isFavourited ? 'secondary' : 'primary'}
-                icon="bookmark"
+              <Pressable
                 onPress={handleToggleFavourite}
-                style={styles.actionBtn}
-              />
-              <OrbitButton
-                label="Share"
-                variant="secondary"
-                icon="share-2"
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isFavourited ? 'Remove from favourites' : 'Save Favourite'
+                }
+                style={({ pressed }) => [
+                  styles.bottomActionBtn,
+                  {
+                    backgroundColor: isFavourited
+                      ? activeTheme.colors.infoSoft
+                      : activeTheme.colors.surface,
+                    borderColor: isFavourited
+                      ? activeTheme.colors.starlightCyan
+                      : activeTheme.colors.borderSubtle,
+                  },
+                  pressed && styles.pressed,
+                ]}>
+                <Feather
+                  name="bookmark"
+                  size={activeTheme.iconSizes.sm}
+                  color={
+                    isFavourited
+                      ? activeTheme.colors.starlightCyan
+                      : activeTheme.colors.textPrimary
+                  }
+                />
+                <Text
+                  style={[
+                    styles.bottomActionText,
+                    {
+                      color: isFavourited
+                        ? activeTheme.colors.starlightCyan
+                        : activeTheme.colors.textPrimary,
+                    },
+                  ]}>
+                  {isFavourited ? 'Saved' : 'Save Favourite'}
+                </Text>
+              </Pressable>
+              <Pressable
                 onPress={handleShare}
-                style={styles.actionBtn}
-              />
+                accessibilityRole="button"
+                accessibilityLabel="Share discovery"
+                style={({ pressed }) => [
+                  styles.bottomActionBtn,
+                  {
+                    backgroundColor: activeTheme.colors.surface,
+                    borderColor: activeTheme.colors.borderSubtle,
+                  },
+                  pressed && styles.pressed,
+                ]}>
+                <Feather
+                  name="share-2"
+                  size={activeTheme.iconSizes.sm}
+                  color={activeTheme.colors.textPrimary}
+                />
+                <Text
+                  style={[
+                    styles.bottomActionText,
+                    { color: activeTheme.colors.textPrimary },
+                  ]}>
+                  Share
+                </Text>
+              </Pressable>
             </View>
 
             {externalUrl ? (
@@ -425,9 +511,7 @@ const styles = StyleSheet.create({
     width: theme.dimensions.minTouchTarget,
     height: theme.dimensions.minTouchTarget,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -493,7 +577,22 @@ const styles = StyleSheet.create({
     gap: theme.spacing.sm,
     marginTop: theme.spacing.xs,
   },
-  actionBtn: {
+  bottomActionBtn: {
     flex: 1,
+    minHeight: theme.dimensions.buttonHeight,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.md,
+  },
+  bottomActionText: {
+    ...theme.typography.bodyMedium,
+    fontWeight: '600',
+  },
+  pressed: {
+    opacity: 0.85,
   },
 });
