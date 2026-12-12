@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 
-import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 
 interface OrbitInputProps extends TextInputProps {
   label: string;
@@ -26,24 +26,40 @@ export function OrbitInput({
   style,
   ...rest
 }: OrbitInputProps) {
+  const { theme } = useOrbitTheme();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(isPassword);
 
   return (
-    <View style={styles.wrapper}>
-      <Text style={styles.label}>{label}</Text>
+    <View style={[styles.wrapper, { marginBottom: theme.spacing.md }]}>
+      <Text
+        style={[
+          theme.typography.caption,
+          { color: theme.colors.textSecondary, marginBottom: theme.spacing.xs },
+        ]}>
+        {label}
+      </Text>
       <View
         style={[
           styles.inputRow,
-          focused && styles.inputFocused,
-          Boolean(error) && styles.inputError,
+          {
+            minHeight: theme.dimensions.inputHeight,
+            backgroundColor: theme.colors.surface,
+            borderRadius: theme.radius.md,
+            borderColor: error
+              ? theme.colors.danger
+              : focused
+                ? theme.colors.cosmicBlue
+                : theme.colors.borderSubtle,
+            paddingHorizontal: theme.spacing.md,
+          },
         ]}>
         {icon ? (
           <Feather
             name={icon}
             size={theme.iconSizes.sm}
             color={focused ? theme.colors.starlightCyan : theme.colors.textMuted}
-            style={styles.leftIcon}
+            style={{ marginRight: theme.spacing.sm }}
           />
         ) : null}
         <TextInput
@@ -57,7 +73,15 @@ export function OrbitInput({
             setFocused(false);
             rest.onBlur?.(e);
           }}
-          style={[styles.input, style]}
+          style={[
+            styles.input,
+            theme.typography.body,
+            {
+              color: theme.colors.textPrimary,
+              paddingVertical: theme.spacing.sm,
+            },
+            style,
+          ]}
           {...rest}
         />
         {isPassword ? (
@@ -75,54 +99,33 @@ export function OrbitInput({
           </Pressable>
         ) : null}
       </View>
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? (
+        <Text
+          style={[
+            theme.typography.caption,
+            { color: theme.colors.danger, marginTop: theme.spacing.xxs },
+          ]}>
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    marginBottom: theme.spacing.md,
-  },
-  label: {
-    ...theme.typography.caption,
-    color: theme.colors.textSecondary,
-    marginBottom: theme.spacing.xs,
-  },
+  wrapper: {},
   inputRow: {
-    minHeight: theme.dimensions.inputHeight,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md,
     borderWidth: 1,
-    borderColor: theme.colors.borderSubtle,
-    paddingHorizontal: theme.spacing.md,
-  },
-  inputFocused: {
-    borderColor: theme.colors.cosmicBlue,
-  },
-  inputError: {
-    borderColor: theme.colors.danger,
-  },
-  leftIcon: {
-    marginRight: theme.spacing.sm,
   },
   input: {
     flex: 1,
-    ...theme.typography.body,
-    color: theme.colors.textPrimary,
-    paddingVertical: theme.spacing.sm,
   },
   eyeButton: {
     minWidth: 36,
     minHeight: 36,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  errorText: {
-    ...theme.typography.caption,
-    color: theme.colors.danger,
-    marginTop: theme.spacing.xxs,
   },
 });

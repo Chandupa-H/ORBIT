@@ -1,4 +1,10 @@
-import { DarkTheme, Stack, ThemeProvider, router } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  router,
+} from 'expo-router';
 import * as Linking from 'expo-linking';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -16,28 +22,29 @@ import {
 import { loadSessionFromStorage } from '@/storage/secureTokenStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { store } from '@/store/store';
-import { theme } from '@/theme/theme';
+import { OrbitThemeProvider, useOrbitTheme } from '@/theme/ThemeContext';
 import { parseOrbitDeepLink } from '@/utils/deepLink';
 
 SplashScreen.preventAutoHideAsync();
-
-const OrbitNavTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: theme.colors.cosmicBlue,
-    background: theme.colors.spaceVoid,
-    card: theme.colors.deepNavy,
-    text: theme.colors.textPrimary,
-    border: theme.colors.borderSubtle,
-    notification: theme.colors.nebulaIndigo,
-  },
-};
 
 function AppBootstrap() {
   const dispatch = useAppDispatch();
   const [fetchMe] = useLazyGetMeQuery();
   const favourites = useAppSelector((state) => state.favourites);
+  const { isDark, theme } = useOrbitTheme();
+
+  const navTheme = {
+    ...(isDark ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(isDark ? DarkTheme.colors : DefaultTheme.colors),
+      primary: theme.colors.cosmicBlue,
+      background: theme.colors.spaceVoid,
+      card: theme.colors.deepNavy,
+      text: theme.colors.textPrimary,
+      border: theme.colors.borderSubtle,
+      notification: theme.colors.nebulaIndigo,
+    },
+  };
 
   useEffect(() => {
     let active = true;
@@ -116,13 +123,11 @@ function AppBootstrap() {
     };
   }, [dispatch, fetchMe]);
 
-  // Persist favourites whenever they change after initial hydration
   useEffect(() => {
     if (!favourites.isHydrated) return;
     saveFavouritesToStorage(favourites.items);
   }, [favourites.isHydrated, favourites.items]);
 
-  // Handle warm-start and cold-start custom orbit:// deep links
   useEffect(() => {
     function handleDeepLink(url: string | null) {
       if (!url) return;
@@ -146,8 +151,8 @@ function AppBootstrap() {
   }, []);
 
   return (
-    <ThemeProvider value={OrbitNavTheme}>
-      <StatusBar style="light" />
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -172,7 +177,9 @@ export default function RootLayout() {
   return (
     <Provider store={store}>
       <SafeAreaProvider>
-        <AppBootstrap />
+        <OrbitThemeProvider>
+          <AppBootstrap />
+        </OrbitThemeProvider>
       </SafeAreaProvider>
     </Provider>
   );

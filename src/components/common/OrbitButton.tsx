@@ -10,7 +10,7 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -35,34 +35,37 @@ export function OrbitButton({
   style,
   testID,
 }: OrbitButtonProps) {
+  const { theme } = useOrbitTheme();
   const isDisabled = disabled || loading;
+
+  const labelColor =
+    variant === 'primary'
+      ? '#FFFFFF'
+      : variant === 'ghost'
+        ? theme.colors.starlightCyan
+        : variant === 'danger'
+          ? theme.colors.danger
+          : theme.colors.textPrimary;
 
   const content = (
     <View style={styles.content}>
       {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={variant === 'secondary' ? theme.colors.textPrimary : '#FFFFFF'}
-        />
+        <ActivityIndicator size="small" color={labelColor} />
       ) : (
         <>
           {icon ? (
             <Feather
               name={icon}
               size={theme.iconSizes.sm}
-              color={
-                variant === 'ghost'
-                  ? theme.colors.starlightCyan
-                  : theme.colors.textPrimary
-              }
+              color={labelColor}
               style={styles.icon}
             />
           ) : null}
           <Text
             style={[
+              theme.typography.bodyMedium,
               styles.label,
-              variant === 'ghost' && styles.ghostLabel,
-              variant === 'danger' && styles.dangerLabel,
+              { color: labelColor },
             ]}>
             {label}
           </Text>
@@ -81,6 +84,10 @@ export function OrbitButton({
         accessibilityLabel={label}
         style={({ pressed }) => [
           styles.base,
+          {
+            minHeight: theme.dimensions.buttonHeight,
+            borderRadius: theme.radius.md,
+          },
           isDisabled && styles.disabled,
           pressed && styles.pressed,
           style,
@@ -89,7 +96,13 @@ export function OrbitButton({
           colors={theme.gradients.primaryButton}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.gradient}>
+          style={[
+            styles.gradient,
+            {
+              minHeight: theme.dimensions.buttonHeight,
+              paddingHorizontal: theme.spacing.lg,
+            },
+          ]}>
           {content}
         </LinearGradient>
       </Pressable>
@@ -105,9 +118,26 @@ export function OrbitButton({
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.base,
-        variant === 'secondary' && styles.secondary,
-        variant === 'ghost' && styles.ghost,
-        variant === 'danger' && styles.danger,
+        {
+          minHeight: theme.dimensions.buttonHeight,
+          borderRadius: theme.radius.md,
+        },
+        variant === 'secondary' && {
+          backgroundColor: theme.colors.surfaceElevated,
+          borderWidth: 1,
+          borderColor: theme.colors.borderSubtle,
+          paddingHorizontal: theme.spacing.lg,
+        },
+        variant === 'ghost' && {
+          backgroundColor: 'transparent',
+          paddingHorizontal: theme.spacing.md,
+        },
+        variant === 'danger' && {
+          backgroundColor: theme.colors.dangerSoft,
+          borderWidth: 1,
+          borderColor: theme.colors.danger,
+          paddingHorizontal: theme.spacing.lg,
+        },
         isDisabled && styles.disabled,
         pressed && styles.pressed,
         style,
@@ -119,34 +149,14 @@ export function OrbitButton({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: theme.dimensions.buttonHeight,
-    borderRadius: theme.radius.md,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
   },
   gradient: {
     width: '100%',
-    minHeight: theme.dimensions.buttonHeight,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: theme.spacing.lg,
-  },
-  secondary: {
-    backgroundColor: theme.colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: theme.colors.borderSubtle,
-    paddingHorizontal: theme.spacing.lg,
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-    paddingHorizontal: theme.spacing.md,
-  },
-  danger: {
-    backgroundColor: theme.colors.dangerSoft,
-    borderWidth: 1,
-    borderColor: theme.colors.danger,
-    paddingHorizontal: theme.spacing.lg,
   },
   content: {
     flexDirection: 'row',
@@ -154,18 +164,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   icon: {
-    marginRight: theme.spacing.xs,
+    marginRight: 8,
   },
   label: {
-    ...theme.typography.bodyMedium,
-    color: theme.colors.textPrimary,
     fontWeight: '600',
-  },
-  ghostLabel: {
-    color: theme.colors.starlightCyan,
-  },
-  dangerLabel: {
-    color: theme.colors.danger,
   },
   disabled: {
     opacity: 0.55,

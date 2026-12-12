@@ -2,7 +2,7 @@ import Feather from '@expo/vector-icons/Feather';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 
 import { OrbitButton } from './OrbitButton';
 
@@ -21,17 +21,41 @@ export function StateView({
   actionLabel,
   onAction,
 }: StateViewProps) {
+  const { theme } = useOrbitTheme();
+
   return (
-    <View style={styles.container}>
-      <View style={styles.iconCircle}>
+    <View style={[styles.container, { padding: theme.spacing.xxl }]}>
+      <View
+        style={[
+          styles.iconCircle,
+          {
+            backgroundColor: theme.colors.surfaceElevated,
+            borderColor: theme.colors.borderAccent,
+            marginBottom: theme.spacing.md,
+          },
+        ]}>
         <Feather
           name={icon}
           size={theme.iconSizes.xl}
           color={theme.colors.starlightCyan}
         />
       </View>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.message}>{message}</Text>
+      <Text
+        style={[
+          theme.typography.h2,
+          styles.title,
+          { color: theme.colors.textPrimary, marginBottom: theme.spacing.xs },
+        ]}>
+        {title}
+      </Text>
+      <Text
+        style={[
+          theme.typography.body,
+          styles.message,
+          { color: theme.colors.textSecondary, marginBottom: theme.spacing.lg },
+        ]}>
+        {message}
+      </Text>
       {actionLabel && onAction ? (
         <OrbitButton
           label={actionLabel}
@@ -49,30 +73,20 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: theme.spacing.xxl,
   },
   iconCircle: {
     width: 68,
     height: 68,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surfaceElevated,
+    borderRadius: 9999,
     borderWidth: 1,
-    borderColor: theme.colors.borderAccent,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: theme.spacing.md,
   },
   title: {
-    ...theme.typography.h2,
-    color: theme.colors.textPrimary,
     textAlign: 'center',
-    marginBottom: theme.spacing.xs,
   },
   message: {
-    ...theme.typography.body,
-    color: theme.colors.textSecondary,
     textAlign: 'center',
-    marginBottom: theme.spacing.lg,
   },
   button: {
     minWidth: 160,

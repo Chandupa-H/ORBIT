@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Animated, DimensionValue, StyleSheet, ViewStyle } from 'react-native';
+import { Animated, DimensionValue, ViewStyle } from 'react-native';
 
-import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 
 interface LoadingSkeletonProps {
   width?: DimensionValue;
@@ -13,9 +13,10 @@ interface LoadingSkeletonProps {
 export function LoadingSkeleton({
   width = '100%',
   height = 18,
-  borderRadius = theme.radius.sm,
+  borderRadius = 8,
   style,
 }: LoadingSkeletonProps) {
+  const { theme } = useOrbitTheme();
   const [opacity] = useState(() => new Animated.Value(0.4));
 
   useEffect(() => {
@@ -40,16 +41,15 @@ export function LoadingSkeleton({
   return (
     <Animated.View
       style={[
-        styles.skeleton,
-        { width, height, borderRadius, opacity },
+        {
+          backgroundColor: theme.colors.surfaceElevated,
+          width,
+          height,
+          borderRadius,
+          opacity,
+        },
         style,
       ]}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  skeleton: {
-    backgroundColor: theme.colors.surfaceElevated,
-  },
-});

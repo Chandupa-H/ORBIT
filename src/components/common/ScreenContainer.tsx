@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 
 interface ScreenContainerProps {
   children: React.ReactNode;
@@ -15,9 +15,20 @@ export function ScreenContainer({
   style,
   edges = ['top'],
 }: ScreenContainerProps) {
+  const { theme } = useOrbitTheme();
+
   return (
-    <SafeAreaView style={styles.safeArea} edges={edges}>
-      <View style={[styles.container, style]}>{children}</View>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: theme.colors.spaceVoid }]}
+      edges={edges}>
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: theme.colors.spaceVoid },
+          style,
+        ]}>
+        {children}
+      </View>
     </SafeAreaView>
   );
 }
@@ -25,10 +36,8 @@ export function ScreenContainer({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: theme.colors.spaceVoid,
   },
   container: {
     flex: 1,
-    backgroundColor: theme.colors.spaceVoid,
   },
 });

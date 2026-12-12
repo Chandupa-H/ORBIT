@@ -11,6 +11,7 @@ import { StateView } from '@/components/common/StateView';
 import { removeFavourite } from '@/features/favourites/favouritesSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 import type { ContentProvider } from '@/types/domain';
 import { formatDisplayDate } from '@/utils/format';
 
@@ -19,6 +20,7 @@ type FilterProvider = 'all' | ContentProvider;
 export default function FavouritesScreen() {
   const dispatch = useAppDispatch();
   const items = useAppSelector((state) => state.favourites.items);
+  const { theme: activeTheme } = useOrbitTheme();
   const [filter, setFilter] = useState<FilterProvider>('all');
 
   const filtered =
@@ -29,8 +31,11 @@ export default function FavouritesScreen() {
   return (
     <ScreenContainer>
       <View style={styles.header}>
-        <Text style={styles.title}>Favourites</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { color: activeTheme.colors.textPrimary }]}>
+          Favourites
+        </Text>
+        <Text
+          style={[styles.subtitle, { color: activeTheme.colors.textSecondary }]}>
           {items.length} saved {items.length === 1 ? 'discovery' : 'discoveries'}
         </Text>
       </View>
@@ -50,10 +55,25 @@ export default function FavouritesScreen() {
             <Pressable
               key={key}
               onPress={() => setFilter(key)}
-              style={[styles.filterPill, active && styles.filterPillActive]}>
+              style={[
+                styles.filterPill,
+                {
+                  backgroundColor: active
+                    ? activeTheme.colors.cosmicBlue
+                    : activeTheme.colors.surface,
+                  borderColor: active
+                    ? activeTheme.colors.cosmicBlue
+                    : activeTheme.colors.borderSubtle,
+                },
+              ]}>
               <Text
                 style={[
                   styles.filterText,
+                  {
+                    color: active
+                      ? '#FFFFFF'
+                      : activeTheme.colors.textSecondary,
+                  },
                   active && styles.filterTextActive,
                 ]}>
                 {label}
@@ -121,10 +141,20 @@ export default function FavouritesScreen() {
                     />
                   </Pressable>
                 </View>
-                <Text style={styles.cardTitle} numberOfLines={2}>
+                <Text
+                  style={[
+                    styles.cardTitle,
+                    { color: activeTheme.colors.textPrimary },
+                  ]}
+                  numberOfLines={2}>
                   {item.title}
                 </Text>
-                <Text style={styles.cardMeta} numberOfLines={1}>
+                <Text
+                  style={[
+                    styles.cardMeta,
+                    { color: activeTheme.colors.textMuted },
+                  ]}
+                  numberOfLines={1}>
                   {item.subtitle ?? formatDisplayDate(item.date ?? item.savedAt)}
                 </Text>
               </View>
@@ -164,6 +194,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.borderSubtle,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   filterPillActive: {
     backgroundColor: theme.colors.cosmicBlue,

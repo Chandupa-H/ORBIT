@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 
 interface OrbitCardProps {
   children: React.ReactNode;
@@ -16,6 +16,14 @@ export function OrbitCard({
   style,
   accessibilityLabel,
 }: OrbitCardProps) {
+  const { theme } = useOrbitTheme();
+  const cardThemeStyle: ViewStyle = {
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.borderSubtle,
+    borderRadius: theme.radius.lg,
+    ...theme.shadows.card,
+  };
+
   if (onPress) {
     return (
       <Pressable
@@ -24,6 +32,7 @@ export function OrbitCard({
         accessibilityLabel={accessibilityLabel}
         style={({ pressed }) => [
           styles.card,
+          cardThemeStyle,
           pressed && styles.pressed,
           style,
         ]}>
@@ -32,17 +41,13 @@ export function OrbitCard({
     );
   }
 
-  return <View style={[styles.card, style]}>{children}</View>;
+  return <View style={[styles.card, cardThemeStyle, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: theme.colors.borderSubtle,
     overflow: 'hidden',
-    ...theme.shadows.card,
   },
   pressed: {
     opacity: 0.9,

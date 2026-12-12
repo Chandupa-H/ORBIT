@@ -3,7 +3,7 @@ import { Image, ImageContentFit } from 'expo-image';
 import React, { useState } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 
 interface OrbitImageProps {
   uri?: string | null;
@@ -18,11 +18,17 @@ export function OrbitImage({
   contentFit = 'cover',
   accessibilityLabel,
 }: OrbitImageProps) {
+  const { theme } = useOrbitTheme();
   const [hasError, setHasError] = useState(false);
 
   if (!uri || hasError) {
     return (
-      <View style={[styles.fallback, style]}>
+      <View
+        style={[
+          styles.fallback,
+          { backgroundColor: theme.colors.surfaceElevated },
+          style,
+        ]}>
         <Feather
           name="image"
           size={theme.iconSizes.lg}
@@ -35,7 +41,7 @@ export function OrbitImage({
   return (
     <Image
       source={{ uri }}
-      style={[styles.image, style as never]}
+      style={[{ backgroundColor: theme.colors.surfaceElevated }, style as never]}
       contentFit={contentFit}
       transition={250}
       accessibilityLabel={accessibilityLabel}
@@ -45,11 +51,7 @@ export function OrbitImage({
 }
 
 const styles = StyleSheet.create({
-  image: {
-    backgroundColor: theme.colors.surfaceElevated,
-  },
   fallback: {
-    backgroundColor: theme.colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },

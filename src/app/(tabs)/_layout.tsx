@@ -3,9 +3,11 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
 
-import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 
 export default function TabsLayout() {
+  const { theme } = useOrbitTheme();
+
   return (
     <Tabs
       screenOptions={{

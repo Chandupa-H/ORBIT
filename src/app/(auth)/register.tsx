@@ -25,6 +25,7 @@ import {
 import { saveSessionToStorage } from '@/storage/secureTokenStorage';
 import { useAppDispatch } from '@/store/hooks';
 import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
 
 function createRegisteredToken(userId: number): string {
   return `dummyjson-registered-${userId}-${Date.now()}`;
@@ -32,6 +33,7 @@ function createRegisteredToken(userId: number): string {
 
 export default function RegisterScreen() {
   const dispatch = useAppDispatch();
+  const { theme: activeTheme } = useOrbitTheme();
   const [registerUser, { isLoading }] = useRegisterMutation();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -99,9 +101,22 @@ export default function RegisterScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
-            <Text style={styles.overline}>JOIN ORBIT</Text>
-            <Text style={styles.title}>Create Explorer Account</Text>
-            <Text style={styles.subtitle}>
+            <Text
+              style={[
+                styles.overline,
+                { color: activeTheme.colors.starlightCyan },
+              ]}>
+              JOIN ORBIT
+            </Text>
+            <Text
+              style={[styles.title, { color: activeTheme.colors.textPrimary }]}>
+              Create Explorer Account
+            </Text>
+            <Text
+              style={[
+                styles.subtitle,
+                { color: activeTheme.colors.textSecondary },
+              ]}>
               Personalize your space feed and sync your saved discoveries.
             </Text>
           </View>

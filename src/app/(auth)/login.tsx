@@ -1,5 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router } from 'expo-router';
 import React, { useState } from 'react';
@@ -23,9 +24,13 @@ import { LoginFormValues, loginSchema } from '@/features/auth/validation';
 import { saveSessionToStorage } from '@/storage/secureTokenStorage';
 import { useAppDispatch } from '@/store/hooks';
 import { theme } from '@/theme/theme';
+import { useOrbitTheme } from '@/theme/ThemeContext';
+
+const ORBIT_LOGO = require('@/assets/images/orbit-logo.png');
 
 export default function LoginScreen() {
   const dispatch = useAppDispatch();
+  const { theme: activeTheme } = useOrbitTheme();
   const [login, { isLoading }] = useLoginMutation();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -90,7 +95,7 @@ export default function LoginScreen() {
   return (
     <ScreenContainer edges={['top', 'bottom']}>
       <LinearGradient
-        colors={theme.gradients.nebulaGlow}
+        colors={activeTheme.gradients.nebulaGlow}
         style={styles.topGlow}
       />
       <KeyboardAvoidingView
@@ -100,16 +105,37 @@ export default function LoginScreen() {
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
-            <View style={styles.logoBadge}>
-              <Feather
-                name="globe"
-                size={28}
-                color={theme.colors.starlightCyan}
+            <View
+              style={[
+                styles.logoBadge,
+                {
+                  backgroundColor: activeTheme.colors.surfaceElevated,
+                  borderColor: activeTheme.colors.borderAccent,
+                },
+              ]}>
+              <Image
+                source={ORBIT_LOGO}
+                style={styles.logoImage}
+                contentFit="contain"
+                accessibilityLabel="ORBIT logo"
               />
             </View>
-            <Text style={styles.overline}>ORBIT MISSION CONTROL</Text>
-            <Text style={styles.title}>Welcome Back, Explorer</Text>
-            <Text style={styles.subtitle}>
+            <Text
+              style={[
+                styles.overline,
+                { color: activeTheme.colors.starlightCyan },
+              ]}>
+              ORBIT MISSION CONTROL
+            </Text>
+            <Text
+              style={[styles.title, { color: activeTheme.colors.textPrimary }]}>
+              Welcome Back, Explorer
+            </Text>
+            <Text
+              style={[
+                styles.subtitle,
+                { color: activeTheme.colors.textSecondary },
+              ]}>
               Sign in to access NASA imagery, live rocket launches, and your
               saved discoveries.
             </Text>
@@ -212,8 +238,8 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.xl,
   },
   logoBadge: {
-    width: 56,
-    height: 56,
+    width: 64,
+    height: 64,
     borderRadius: theme.radius.lg,
     backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1,
@@ -221,6 +247,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: theme.spacing.md,
+  },
+  logoImage: {
+    width: 48,
+    height: 48,
   },
   overline: {
     ...theme.typography.overline,
